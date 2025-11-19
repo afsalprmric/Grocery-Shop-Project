@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery Shop Automation – Google Sheets + Apps Script</title>
+  <meta name="description" content="Automate your grocery shop with Google Sheets + Apps Script. Auto stock updates, daily sales reports, profit dashboard, low stock alerts and more." />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f97316;
+      --bg: #0f172a;
+      --card-bg: #0b1220;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 45%, #000 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 4rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0 1.5rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .logo-text {
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    nav a {
+      padding: 0.25rem 0.5rem;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    nav a:hover {
+      background: rgba(148, 163, 184, 0.15);
+      color: #e5e7eb;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      border-radius: 999px;
+      padding: 0.65rem 1.3rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+    }
+
+    /* HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 2.5rem;
+      align-items: center;
+      padding: 1rem 0 2.5rem;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 3vw + 1rem, 2.7rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #f97316, #facc15);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 34rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hero-note strong {
+      color: #e5e7eb;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top left, #1f2937, #020617);
+      border-radius: 18px;
+      padding: 1.4rem 1.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .hero-card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .hero-card-chip {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(22, 163, 74, 0.5);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.85rem;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .metric-value {
+      font-weight: 600;
+    }
+
+    .tick-list {
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tick-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .tick {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--success);
+    }
+
+    .section {
+      padding: 1.5rem 0 0.75rem;
+      border-top: 1px solid rgba(30, 41, 59, 0.9);
+      margin-top: 1.2rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(30, 64, 175, 0.5);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-body {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .price-card {
+      background: radial-gradient(circle at top, #111827, #020617);
+      border-radius: 18px;
+      padding: 1rem 1.1rem 1.2rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .price-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .price-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .price-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .price-range {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .price-list {
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .price-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .badge-popular {
+      font-size: 0.7rem;
+      padding: 0.14rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.06);
+      border: 1px solid rgba(248, 250, 252, 0.18);
+      margin-left: 0.4rem;
+      color: #fbbf24;
+    }
+
+    .testimonial {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(75, 85, 99, 0.8);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .testimonial strong {
+      color: #e5e7eb;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 1.2rem;
+    }
+
+    .contact-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 0.86rem;
+    }
+
+    .contact-card p {
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-highlight {
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    footer {
+      padding: 1.75rem 0 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #f97316;
+      display: inline-block;
+    }
+
+    /* Small screens */
+    @media (max-width: 800px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      nav {
+        flex-wrap: wrap;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero-card {
+        order: -1;
+      }
+
+      .contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">GS</div>
+        <div>
+          <div class="logo-text">Grocery Shop Automation</div>
+          <div style="font-size:0.75rem; color:#9ca3af;">Google Sheets + Apps Script</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#demo">Free Demo</a>
+        <a href="#contact" class="btn-ghost">Contact</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">
+          <span class="dot"></span>
+          Save 2–3 hours every day
+        </div>
+        <h1 class="hero-title">
+          Automate your <span>grocery shop</span><br />
+          with smart Google Sheets.
+        </h1>
+        <p class="hero-subtitle">
+          No expensive software. Just a tailored system that updates stock,
+          calculates profit, sends daily summaries and shows you exactly how your shop is performing.
+        </p>
+
+        <div class="hero-badges">
+          <span class="badge">Auto stock updates</span>
+          <span class="badge">Daily profit dashboard</span>
+          <span class="badge">Low stock alerts</span>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#demo" class="btn-primary">
+            🚀 Book Free Demo
+          </a>
+          <a href="https://wa.me/c/919526633572" target="_blank" class="btn-ghost">
+            💬 WhatsApp Me
+          </a>
+        </div>
+        <p class="hero-note">
+          <strong>Built for grocery shops</strong> – works on mobile, tablet and laptop.
+        </p>
+      </div>
+
+      <aside class="hero-card" aria-label="Sample dashboard summary">
+        <div class="hero-card-header">
+          <div>
+            <div class="hero-card-title">Today’s Snapshot</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Example – your live data appears here</div>
+          </div>
+          <span class="hero-card-chip">Live dashboard</span>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <div class="metric-label">Today’s Sales</div>
+            <div class="metric-value">₹ 42,350</div>
+          </div>
+          <div>
+            <div class="metric-label">Today’s Profit</div>
+            <div class="metric-value">₹ 8,920</div>
+          </div>
+          <div>
+            <div class="metric-label">Low-stock items</div>
+            <div class="metric-value" style="color:#fbbf24;">7 items</div>
+          </div>
+          <div>
+            <div class="metric-label">Pending suppliers</div>
+            <div class="metric-value">₹ 31,600</div>
+          </div>
+        </div>
+        <ul class="tick-list">
+          <li><span class="tick">✓</span> Auto-updated from your purchase & sales entries</li>
+          <li><span class="tick">✓</span> One click to see stock, profit and expenses</li>
+          <li><span class="tick">✓</span> Evening summary sent automatically to your email</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="section-header">
+        <h2 class="section-title">What we automate for your shop</h2>
+        <p class="section-sub">You keep running the shop. We keep the numbers in control.</p>
+      </div>
+      <div class="features-grid">
+        <div class="card">
+          <div class="card-title">Smart Stock Management</div>
+          <p class="card-body">
+            Every purchase adds stock, every sale reduces it. See exact current quantity of each item,
+            with minimum levels and low-stock highlights.
+          </p>
+          <span class="card-tag">No more “out of stock” surprises</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Daily Sales & Profit Dashboard</div>
+          <p class="card-body">
+            Clear view of daily sales, purchases, expenses and net profit.
+            Understand how your shop is really performing in seconds.
+          </p>
+          <span class="card-tag">Owners love this screen</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Low Stock & Summary Alerts</div>
+          <p class="card-body">
+            Automatic email alerts for critical items and a daily summary email at night.
+            Works with your existing Gmail account.
+          </p>
+          <span class="card-tag">Stay updated from anywhere</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Suppliers, Expenses & More</div>
+          <p class="card-body">
+            Track who you owe money to, how much you spent and which items sell the most.
+            Everything inside one secure Google Sheet.
+          </p>
+          <span class="card-tag">Simple, powerful & flexible</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="section">
+      <div class="section-header">
+        <h2 class="section-title">Pricing plans for every shop size</h2>
+        <p class="section-sub">One-time setup fee. No monthly software subscription required.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-label">Starter</div>
+          <div class="price-name">Basic System</div>
+          <div class="price-value">₹7,000 – ₹10,000</div>
+          <div class="price-range">For small shops wanting a clean digital system.</div>
+          <ul class="price-list">
+            <li>✔ Item & stock master</li>
+            <li>✔ Purchase & sales entry sheets</li>
+            <li>✔ Expense tracking</li>
+            <li>✔ Basic daily summary</li>
+          </ul>
+          <a href="#demo" class="btn-ghost">Request Starter Plan</a>
+        </div>
+
+        <div class="price-card">
+          <div class="price-label">Most Popular <span class="badge-popular">Recommended</span></div>
+          <div class="price-name">Automation System</div>
+          <div class="price-value">₹15,000 – ₹25,000</div>
+          <div class="price-range">For busy shops that want everything automated.</div>
+          <ul class="price-list">
+            <li>✔ Everything in Basic</li>
+            <li>✔ Auto stock update scripts</li>
+            <li>✔ Low-stock email alerts</li>
+            <li>✔ Daily summary email at 9 PM</li>
+            <li>✔ Custom dashboards & charts</li>
+          </ul>
+          <a href="#demo" class="btn-primary">Book Automation Plan</a>
+        </div>
+
+        <div class="price-card">
+          <div class="price-label">Premium</div>
+          <div class="price-name">Automation + Website</div>
+          <div class="price-value">₹25,000 – ₹40,000</div>
+          <div class="price-range">For shops that want an online presence too.</div>
+          <ul class="price-list">
+            <li>✔ Everything in Automation</li>
+            <li>✔ One-page shop website</li>
+            <li>✔ Google Maps & WhatsApp link</li>
+            <li>✔ Online enquiry/lead form</li>
+          </ul>
+          <a href="#demo" class="btn-ghost">Talk About Premium</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIAL -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">What shop owners say</h2>
+        <p class="section-sub">A simple system can change how you feel about your business.</p>
+      </div>
+      <div class="testimonial">
+        “Before this system, everything was in books and random Excel files.
+        Now I can see daily sales and profit, plus which items to reorder.
+        My staff enters the data, and I just open the dashboard on my phone.
+        <br /><br />
+        <strong>Best decision for my grocery shop.</strong>”
+        <br /><br />
+        — <strong>Grocery Shop Owner</strong>
+      </div>
+    </section>
+
+    <!-- DEMO / CONTACT -->
+    <section id="demo" class="section">
+      <div class="section-header">
+        <h2 class="section-title">Book your free demo</h2>
+        <p class="section-sub">See the system with your own shop data or sample data.</p>
+      </div>
+      <div class="contact-grid" id="contact">
+        <div class="contact-card">
+          <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:0.4rem;">Step 1 – Fill a short form</h3>
+          <p>
+            Share your shop name, location and WhatsApp number. I’ll contact you to schedule a
+            quick online or in-person demo.
+          </p>
+          <p class="contact-highlight">
+            👉 <a href="https://forms.gle/t13ETViggjZtuCjW6" target="_blank" style="color:var(--primary); text-decoration:underline;">
+              Open demo request form
+            </a>
+          </p>
+          <p style="margin-top:0.6rem;">
+            During the demo I’ll show:
+          </p>
+          <ul class="tick-list" style="margin-top:0.25rem;">
+            <li><span class="tick">✓</span>Your live dashboard</li>
+            <li><span class="tick">✓</span>How stock & profit are calculated</li>
+            <li><span class="tick">✓</span>How your staff can easily enter data</li>
+          </ul>
+        </div>
+
+        <div class="contact-card">
+          <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:0.4rem;">Prefer WhatsApp?</h3>
+          <p>Send me a message saying <strong>“Grocery automation demo”</strong> and I’ll reply with available time slots.</p>
+          <p class="contact-highlight">
+            📱 WhatsApp: <a href="https://wa.me/c/919526633572" target="_blank" style="color:var(--primary); text-decoration:underline;">
+              Chat with me on WhatsApp
+            </a>
+          </p>
+          <p style="margin-top:0.7rem;">
+            Built and implemented by <strong>YOUR_NAME_HERE</strong><br />
+            Digital Automation Consultant for Grocery Shops.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Muhammed Afsal – Grocery Shop Automation. All rights reserved.
+    </footer>
+  </div>
+
+  <script>
+    // Set current year in footer
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Smooth scrolling for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener("click", function (e) {
+        const targetId = this.getAttribute("href").substring(1);
+        const target = document.getElementById(targetId);
+        if (target) {
+          e.preventDefault();
+          window.scrollTo({
+            top: target.offsetTop - 70,
+            behavior: "smooth"
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
